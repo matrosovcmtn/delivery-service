@@ -1,5 +1,7 @@
 # Delivery Calculator
 
+[![CI](https://github.com/matrosovcmtn/delivery-service/actions/workflows/ci.yml/badge.svg)](https://github.com/matrosovcmtn/delivery-service/actions/workflows/ci.yml)
+
 Price calculator for a courier delivery service in Serbia: pick origin and
 destination city, load size and urgency — get a price quote with a full
 breakdown and a Telegram deep link to place the order.
