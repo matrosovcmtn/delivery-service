@@ -1,122 +1,126 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from 'react'
+import { api } from './api/client'
+import type { City, QuoteResponse } from './api/client'
+import { CalculatorForm } from './components/CalculatorForm'
+import type { QuoteFormValue } from './components/CalculatorForm'
+import { QuoteBreakdown } from './components/QuoteBreakdown'
+import { TelegramCtaButton } from './components/TelegramCtaButton'
+import { formatRsd } from './format'
+import { strings } from './strings'
 
-function App() {
-  const [count, setCount] = useState(0)
+type QuoteState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'ready'; quote: QuoteResponse }
+
+export default function App() {
+  const [cities, setCities] = useState<City[] | null>(null)
+  const [citiesFailed, setCitiesFailed] = useState(false)
+  const [form, setForm] = useState<QuoteFormValue | null>(null)
+  const [quote, setQuote] = useState<QuoteState>({ status: 'loading' })
+
+  useEffect(() => {
+    api
+      .GET('/api/v1/cities')
+      .then(({ data }) => {
+        if (!data || data.length === 0) {
+          setCitiesFailed(true)
+          return
+        }
+        setCities(data)
+        setForm({
+          originCityId: data[0].id!,
+          destinationCityId: (data[1] ?? data[0]).id!,
+          loadSizeCode: 'LIGHT',
+          urgencyCode: 'STANDARD',
+        })
+      })
+      .catch(() => setCitiesFailed(true))
+  }, [])
+
+  useEffect(() => {
+    if (!form) return
+    const controller = new AbortController()
+    // Synchronizing with the server is exactly what this effect is for; the
+    // synchronous reset just marks the in-flight state.
+    // eslint-disable-next-line react/set-state-in-effect
+    setQuote({ status: 'loading' })
+    api
+      .POST('/api/v1/quotes', { body: { ...form }, signal: controller.signal })
+      .then(({ data, error }) => {
+        if (data) {
+          setQuote({ status: 'ready', quote: data })
+        } else {
+          setQuote({ status: 'error', message: error?.detail ?? strings.quoteError })
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setQuote({ status: 'error', message: strings.quoteError })
+        }
+      })
+    return () => controller.abort()
+  }, [form])
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
+    <div className="wrap">
+      <header className="hero">
+        <div className="route" aria-hidden="true">
+          <svg viewBox="0 0 300 22" preserveAspectRatio="none">
+            <circle className="route-dot" cx="8" cy="11" r="5" />
+            <line className="route-line" x1="18" y1="11" x2="282" y2="11" />
+            <circle className="route-dot end" cx="292" cy="11" r="5" />
           </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <h1 className="display">
+          {strings.title.split('\n').map((part, i) => (
+            <span key={part}>
+              {i > 0 && <br />}
+              {part}
+            </span>
+          ))}
+        </h1>
+        <p className="lede">{strings.lede}</p>
+        <p className="trust eyebrow">{strings.trust}</p>
+      </header>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <div className="ticket">
+        {cities && form ? (
+          <CalculatorForm cities={cities} value={form} onChange={setForm} />
+        ) : (
+          <div className="ticket-body">
+            <p className="status-note" role={citiesFailed ? 'alert' : 'status'}>
+              {citiesFailed ? strings.citiesLoadError : '…'}
+            </p>
+          </div>
+        )}
+
+        <div className="tear" />
+
+        <div className="result">
+          <div className="result-top">
+            <span className="result-label">{strings.resultLabel}</span>
+            <span className="price mono">
+              {quote.status === 'ready' ? formatRsd(quote.quote.totalAmountMinor ?? 0) : '—'}
+            </span>
+          </div>
+
+          {quote.status === 'error' && (
+            <p className="status-note" role="alert">
+              {quote.message}
+            </p>
+          )}
+          {quote.status === 'ready' && <QuoteBreakdown quote={quote.quote} />}
+
+          <p className="disclaimer">{strings.disclaimer}</p>
+
+          {quote.status === 'ready' && <TelegramCtaButton quote={quote.quote} />}
+        </div>
+      </div>
+
+      <footer>
+        <p className="foot-note">{strings.footNote}</p>
+      </footer>
+    </div>
   )
 }
-
-export default App

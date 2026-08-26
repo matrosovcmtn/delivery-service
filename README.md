@@ -26,10 +26,20 @@ Backend (auto-starts a Postgres container via Docker Compose support):
 cd backend && ./mvnw spring-boot:run
 ```
 
-Frontend:
+Frontend (the dev server proxies `/api` to `localhost:8080`):
 
 ```bash
 cd frontend && npm install && npm run dev
+```
+
+The API client types are generated from the backend's OpenAPI spec — never
+edit `frontend/src/api/schema.d.ts` by hand. To regenerate after a contract
+change (with the backend running):
+
+```bash
+cd frontend
+curl -s http://localhost:8080/v3/api-docs -o openapi.json
+npm run generate:api
 ```
 
 Tests:
