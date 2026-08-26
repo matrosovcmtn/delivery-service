@@ -1,9 +1,38 @@
 spring:
   application:
     name: delivery-calculator
+  threads:
+    virtual:
+      enabled: true
   mvc:
     problemdetails:
       enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+  tracing:
+    sampling:
+      # Sample everything — demo-scale traffic, and a portfolio reviewer
+      # should see every request in Jaeger, not 10% of them.
+      probability: 1.0
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          # Jaeger's OTLP/HTTP intake; docker-compose overrides the host.
+          # Note: this is the Boot 4 property — the older
+          # management.otlp.tracing.endpoint is no longer what the
+          # exporter condition checks.
+          endpoint: http://localhost:4318/v1/traces
+  otlp:
+    metrics:
+      export:
+        # Metrics are served pull-style via /actuator/metrics; nothing in
+        # this stack receives OTLP metric pushes, so don't retry them.
+        enabled: false
 
 app:
   cors:

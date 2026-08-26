@@ -18,6 +18,7 @@ docker compose up --build
 
 - Frontend: http://localhost:3000
 - Backend API: http://localhost:8080 (Swagger UI at `/swagger-ui.html`)
+- Traces: http://localhost:16686 (Jaeger)
 
 ## Development
 
@@ -52,6 +53,28 @@ cd frontend
 curl -s http://localhost:8080/v3/api-docs -o openapi.json
 npm run generate:api
 ```
+
+## What this project demonstrates
+
+- **Hexagonal architecture** — the pricing engine is plain Java with zero
+  framework imports; Spring, JPA and HTTP live in adapters around it. Domain
+  tests run in milliseconds without a Spring context.
+- **Money done right** — integer minor units end to end, and a `Quote`
+  invariant guarantees the breakdown always sums to the total.
+- **Data-driven pricing** — every rate, coefficient and floor lives in
+  Postgres (Flyway-migrated); changing the business model is a data change.
+- **Contract-first API** — OpenAPI generated from the code, the TypeScript
+  client generated from the spec, errors as RFC 7807 problem details.
+- **A real testing pyramid** — domain unit tests, web-slice tests, and
+  Testcontainers integration tests against real Postgres (fresh container
+  per class); CI-runnable with only Docker as a prerequisite.
+- **Virtual threads** — `spring.threads.virtual.enabled=true`. Honestly: at
+  this traffic volume you'd never notice. The point is the mechanism —
+  request threads stop pinning a platform thread while blocked on JDBC, so
+  throughput under blocking I/O scales with load instead of with pool size.
+- **Observability** — OpenTelemetry tracing (HTTP and JDBC spans) exported
+  to Jaeger from the compose stack, ECS-format JSON logs in containers
+  (human-readable locally), health and metrics via Actuator.
 
 ## Tests
 

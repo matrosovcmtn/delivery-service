@@ -25,6 +25,8 @@ services:
       # The docker-compose module is a local-dev convenience (see backend/compose.yaml);
       # inside a container there is no Docker to talk to.
       SPRING_DOCKER_COMPOSE_ENABLED: 'false'
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
     ports:
       - '${BACKEND_PORT:-8080}:8080'
     develop:
@@ -33,6 +35,11 @@ services:
           action: rebuild
         - path: ./backend/pom.xml
           action: rebuild
+
+  jaeger:
+    image: jaegertracing/jaeger:2.20.0
+    ports:
+      - '${JAEGER_UI_PORT:-16686}:16686'
 
   frontend:
     build: ./frontend

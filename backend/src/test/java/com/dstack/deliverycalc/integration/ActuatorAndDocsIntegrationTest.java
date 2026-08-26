@@ -26,6 +26,18 @@ class ActuatorAndDocsIntegrationTest {
     }
 
     @Test
+    void metricsEndpointExposesJvmAndHttpMetrics() {
+        client().get().uri("/api/v1/cities").exchange().expectStatus().isOk();
+
+        client().get().uri("/actuator/metrics")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.names[?(@ == 'jvm.memory.used')]").exists()
+                .jsonPath("$.names[?(@ == 'http.server.requests')]").exists();
+    }
+
+    @Test
     void openApiSpecCoversBothEndpoints() {
         client().get().uri("/v3/api-docs")
                 .exchange()
