@@ -1,0 +1,18 @@
+# local working notes, not part of the published repo
+CLAUDE.md
+SPEC.md
+ARCHITECTURE.md
+API_CONTRACT.md
+PLAN.md
+docs/
+
+# environment
+.env
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
