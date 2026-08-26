@@ -2,13 +2,13 @@ services:
   postgres:
     image: postgres:18-alpine
     environment:
-      POSTGRES_DB: delivery
-      POSTGRES_USER: delivery
-      POSTGRES_PASSWORD: delivery
+      POSTGRES_DB: ${POSTGRES_DB:-delivery}
+      POSTGRES_USER: ${POSTGRES_USER:-delivery}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-delivery}
     volumes:
       - postgres-data:/var/lib/postgresql
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U delivery -d delivery']
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-delivery} -d ${POSTGRES_DB:-delivery}']
       interval: 5s
       timeout: 3s
       retries: 10
@@ -19,19 +19,36 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/delivery
-      SPRING_DATASOURCE_USERNAME: delivery
-      SPRING_DATASOURCE_PASSWORD: delivery
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-delivery}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-delivery}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-delivery}
+      # The docker-compose module is a local-dev convenience (see backend/compose.yaml);
+      # inside a container there is no Docker to talk to.
       SPRING_DOCKER_COMPOSE_ENABLED: 'false'
     ports:
-      - '8080:8080'
+      - '${BACKEND_PORT:-8080}:8080'
+    develop:
+      watch:
+        - path: ./backend/src
+          action: rebuild
+        - path: ./backend/pom.xml
+          action: rebuild
 
   frontend:
     build: ./frontend
     depends_on:
       - backend
     ports:
-      - '3000:80'
+      - '${FRONTEND_PORT:-3000}:80'
+    develop:
+      watch:
+        - path: ./frontend/src
+          action: rebuild
+        - path: ./frontend/index.html
+          action: rebuild
+        - path: ./frontend/nginx.conf
+          action: sync+restart
+          target: /etc/nginx/conf.d/default.conf
 
 volumes:
   postgres-data:
