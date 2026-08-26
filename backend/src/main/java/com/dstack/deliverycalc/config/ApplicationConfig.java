@@ -2,7 +2,10 @@ package com.dstack.deliverycalc.config;
 
 import com.dstack.deliverycalc.application.CityService;
 import com.dstack.deliverycalc.application.QuoteService;
+import com.dstack.deliverycalc.application.port.out.AccessOptionRepository;
 import com.dstack.deliverycalc.application.port.out.CityRepository;
+import com.dstack.deliverycalc.application.port.out.CrewOptionRepository;
+import com.dstack.deliverycalc.application.port.out.DistrictRepository;
 import com.dstack.deliverycalc.application.port.out.LoadSizeOptionRepository;
 import com.dstack.deliverycalc.application.port.out.PricingConfigRepository;
 import com.dstack.deliverycalc.application.port.out.TariffRepository;
@@ -32,18 +35,21 @@ class ApplicationConfig {
 
     @Bean
     QuoteService quoteService(CityRepository cities,
+                              DistrictRepository districts,
                               TariffRepository tariffs,
                               LoadSizeOptionRepository loadSizeOptions,
+                              CrewOptionRepository crewOptions,
+                              AccessOptionRepository accessOptions,
                               UrgencyOptionRepository urgencyOptions,
                               PricingConfigRepository pricingConfig,
                               DistanceCalculator distanceCalculator,
                               PriceCalculator priceCalculator) {
-        return new QuoteService(cities, tariffs, loadSizeOptions, urgencyOptions, pricingConfig,
-                distanceCalculator, priceCalculator);
+        return new QuoteService(cities, districts, tariffs, loadSizeOptions, crewOptions, accessOptions,
+                urgencyOptions, pricingConfig, distanceCalculator, priceCalculator);
     }
 
     @Bean
-    CityService cityService(CityRepository cities) {
-        return new CityService(cities);
+    CityService cityService(CityRepository cities, DistrictRepository districts) {
+        return new CityService(cities, districts);
     }
 }

@@ -15,10 +15,26 @@ public record QuoteRequest(
                 example = "2")
         Long destinationCityId,
 
+        @Schema(description = "Optional district of the origin city", example = "5", nullable = true)
+        Long originDistrictId,
+
+        @Schema(description = "Optional district of the destination city", example = "13", nullable = true)
+        Long destinationDistrictId,
+
         @NotBlank
-        @Schema(description = "Load size code, estimated by eye", example = "LIGHT",
-                allowableValues = {"LIGHT", "HEAVY"})
+        @Schema(description = "Load size category (kg/dimension bracket)", example = "MEDIUM",
+                allowableValues = {"SMALL", "MEDIUM", "LARGE", "XLARGE"})
         String loadSizeCode,
+
+        @NotBlank
+        @Schema(description = "Crew: driver-loader only, or with an extra loader", example = "ONE",
+                allowableValues = {"ONE", "TWO"})
+        String crewCode,
+
+        @NotBlank
+        @Schema(description = "Access at the endpoints", example = "ELEVATOR",
+                allowableValues = {"ELEVATOR", "STAIRS"})
+        String accessCode,
 
         @NotBlank
         @Schema(description = "Urgency code", example = "STANDARD",

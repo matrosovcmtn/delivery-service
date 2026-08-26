@@ -16,10 +16,15 @@ public class LoadSizeOptionEntity {
 
     private String code;
     private String label;
+    private String description;
     private long surchargeFeeMinor;
     private String currency;
 
     protected LoadSizeOptionEntity() {
+    }
+
+    public String getDescription() {
+        return description;
     }
 
     public Long getId() {

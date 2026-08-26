@@ -32,6 +32,21 @@
     --focus: #6fbbaa;
   }
 }
+/* An explicit light choice wins over the system preference above. */
+:root[data-theme='light'] {
+  --paper: #ece7d8;
+  --paper-soft: #f5f2e7;
+  --surface: #ffffff;
+  --ink: #202a3a;
+  --ink-soft: #5b6478;
+  --ink-faint: #8b93a3;
+  --accent: #c8451c;
+  --accent-ink: #ffffff;
+  --accent-2: #b9821f;
+  --line: #cdc5ac;
+  --line-strong: #9c927a;
+  --focus: #2b6e63;
+}
 :root[data-theme='dark'] {
   --paper: #14181d;
   --paper-soft: #191e24;
@@ -98,6 +113,35 @@ header.hero {
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+.hero-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.hero-top .route {
+  flex: 1;
+  min-width: 0;
+}
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  font: inherit;
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 13px;
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
 }
 .route {
   display: flex;
@@ -211,6 +255,45 @@ a.button:focus-visible {
   outline-offset: 2px;
 }
 
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.card-option {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  font: inherit;
+  font-family: 'Manrope', sans-serif;
+  background: var(--paper-soft);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 13px;
+  cursor: pointer;
+}
+.card-option:hover {
+  border-color: var(--line-strong);
+}
+.card-option[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.card-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.card-hint {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+}
+.card-option[aria-pressed='true'] .card-hint {
+  color: var(--ink-soft);
+}
+
 .segmented {
   display: flex;
   border: 1px solid var(--line);
@@ -296,6 +379,11 @@ a.button:focus-visible {
 .breakdown-row span:last-child {
   color: var(--ink);
 }
+.breakdown-route {
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--line);
+  margin-bottom: 2px;
+}
 .disclaimer {
   font-size: 0.8rem;
   color: var(--ink-faint);
@@ -365,6 +453,9 @@ footer {
 
 @media (max-width: 560px) {
   .field-row {
+    grid-template-columns: 1fr;
+  }
+  .cards {
     grid-template-columns: 1fr;
   }
   header.hero {

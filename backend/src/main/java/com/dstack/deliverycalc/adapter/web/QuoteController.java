@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.Optional;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -38,7 +39,11 @@ public class QuoteController {
         var command = new CalculateQuoteCommand(
                 request.originCityId(),
                 request.destinationCityId(),
+                Optional.ofNullable(request.originDistrictId()),
+                Optional.ofNullable(request.destinationDistrictId()),
                 request.loadSizeCode(),
+                request.crewCode(),
+                request.accessCode(),
                 request.urgencyCode());
         return QuoteResponse.from(calculateQuote.calculate(command));
     }

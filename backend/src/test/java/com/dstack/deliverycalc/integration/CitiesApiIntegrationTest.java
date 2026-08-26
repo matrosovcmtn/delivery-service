@@ -31,6 +31,20 @@ class CitiesApiIntegrationTest {
                 .jsonPath("$[0].active").doesNotExist();
     }
 
+    @Test
+    void belgradeCarriesItsDistrictsOrderedBySurcharge() {
+        client().get().uri("/api/v1/cities")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$[0].districts.length()").isEqualTo(13)
+                .jsonPath("$[0].districts[0].surchargeAmountMinor").isEqualTo(0)
+                .jsonPath("$[0].districts[12].name").isEqualTo("Гроцка")
+                .jsonPath("$[0].districts[12].surchargeAmountMinor").isEqualTo(110000)
+                // Novi Sad has no districts seeded yet
+                .jsonPath("$[1].districts.length()").isEqualTo(0);
+    }
+
     private RestTestClient client() {
         return RestTestClient.bindToServer().baseUrl("http://localhost:" + port).build();
     }

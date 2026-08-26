@@ -5,6 +5,7 @@ import { CalculatorForm } from './components/CalculatorForm'
 import type { QuoteFormValue } from './components/CalculatorForm'
 import { QuoteBreakdown } from './components/QuoteBreakdown'
 import { TelegramCtaButton } from './components/TelegramCtaButton'
+import { ThemeToggle } from './components/ThemeToggle'
 import { formatRsd } from './format'
 import { strings } from './strings'
 
@@ -30,8 +31,12 @@ export default function App() {
         setCities(data)
         setForm({
           originCityId: data[0].id!,
-          destinationCityId: (data[1] ?? data[0]).id!,
-          loadSizeCode: 'LIGHT',
+          destinationCityId: data[0].id!,
+          originDistrictId: null,
+          destinationDistrictId: null,
+          loadSizeCode: 'SMALL',
+          crewCode: 'ONE',
+          accessCode: 'ELEVATOR',
           urgencyCode: 'STANDARD',
         })
       })
@@ -46,7 +51,14 @@ export default function App() {
     // eslint-disable-next-line react/set-state-in-effect
     setQuote({ status: 'loading' })
     api
-      .POST('/api/v1/quotes', { body: { ...form }, signal: controller.signal })
+      .POST('/api/v1/quotes', {
+        body: {
+          ...form,
+          originDistrictId: form.originDistrictId ?? undefined,
+          destinationDistrictId: form.destinationDistrictId ?? undefined,
+        },
+        signal: controller.signal,
+      })
       .then(({ data, error }) => {
         if (data) {
           setQuote({ status: 'ready', quote: data })
@@ -65,12 +77,15 @@ export default function App() {
   return (
     <div className="wrap">
       <header className="hero">
-        <div className="route" aria-hidden="true">
-          <svg viewBox="0 0 300 22" preserveAspectRatio="none">
-            <circle className="route-dot" cx="8" cy="11" r="5" />
-            <line className="route-line" x1="18" y1="11" x2="282" y2="11" />
-            <circle className="route-dot end" cx="292" cy="11" r="5" />
-          </svg>
+        <div className="hero-top">
+          <div className="route" aria-hidden="true">
+            <svg viewBox="0 0 300 22" preserveAspectRatio="none">
+              <circle className="route-dot" cx="8" cy="11" r="5" />
+              <line className="route-line" x1="18" y1="11" x2="282" y2="11" />
+              <circle className="route-dot end" cx="292" cy="11" r="5" />
+            </svg>
+          </div>
+          <ThemeToggle />
         </div>
         <h1 className="display">
           {strings.title.split('\n').map((part, i) => (
@@ -100,9 +115,10 @@ export default function App() {
         <div className="result">
           <div className="result-top">
             <span className="result-label">{strings.resultLabel}</span>
-            <span className="price mono">
+            {/* <output> announces the recalculated price to screen readers. */}
+            <output className="price mono" aria-label={strings.resultLabel}>
               {quote.status === 'ready' ? formatRsd(quote.quote.totalAmountMinor ?? 0) : '—'}
-            </span>
+            </output>
           </div>
 
           {quote.status === 'error' && (

@@ -33,6 +33,12 @@ class MigrationsTest {
     private JpaUrgencyOptionRepository urgencyOptions;
     @Autowired
     private JpaPricingConfigRepository pricingConfig;
+    @Autowired
+    private com.dstack.deliverycalc.adapter.persistence.JpaCityDistrictRepository cityDistricts;
+    @Autowired
+    private com.dstack.deliverycalc.adapter.persistence.JpaCrewOptionRepository crewOptions;
+    @Autowired
+    private com.dstack.deliverycalc.adapter.persistence.JpaAccessOptionRepository accessOptions;
 
     @Test
     void seedsEightCitiesWithOnlyBelgradeAndNoviSadActive() {
@@ -53,9 +59,35 @@ class MigrationsTest {
     }
 
     @Test
-    void seedsLoadSizeOptions() {
-        assertThat(loadSizeOptions.findByCode("LIGHT").orElseThrow().getSurchargeFeeMinor()).isZero();
-        assertThat(loadSizeOptions.findByCode("HEAVY").orElseThrow().getSurchargeFeeMinor()).isEqualTo(30000);
+    void seedsLoadSizeCategoriesWithRanges() {
+        assertThat(loadSizeOptions.count()).isEqualTo(4);
+        var small = loadSizeOptions.findByCode("SMALL").orElseThrow();
+        assertThat(small.getSurchargeFeeMinor()).isZero();
+        assertThat(small.getDescription()).contains("10 кг");
+        assertThat(loadSizeOptions.findByCode("MEDIUM").orElseThrow().getSurchargeFeeMinor()).isEqualTo(30000);
+        assertThat(loadSizeOptions.findByCode("LARGE").orElseThrow().getSurchargeFeeMinor()).isEqualTo(80000);
+        assertThat(loadSizeOptions.findByCode("XLARGE").orElseThrow().getSurchargeFeeMinor()).isEqualTo(150000);
+    }
+
+    @Test
+    void seedsBelgradeDistrictsWithRemotenessTiers() {
+        var belgrade = cities.findByActiveTrueOrderByName().getFirst();
+        var districts = cityDistricts.findByCityIdAndActiveTrueOrderBySurchargeFeeMinorAscNameAsc(
+                belgrade.getId());
+
+        assertThat(districts).hasSize(13);
+        assertThat(districts.getFirst().getSurchargeFeeMinor()).isZero();
+        assertThat(districts.getLast().getName()).isEqualTo("Гроцка");
+        assertThat(districts.getLast().getSurchargeFeeMinor()).isEqualTo(110000);
+        assertThat(districts).extracting(e -> e.getName()).contains("Врачар", "Нови-Београд", "Земун");
+    }
+
+    @Test
+    void seedsCrewAndAccessOptions() {
+        assertThat(crewOptions.findByCode("ONE").orElseThrow().getSurchargeFeeMinor()).isZero();
+        assertThat(crewOptions.findByCode("TWO").orElseThrow().getSurchargeFeeMinor()).isEqualTo(100000);
+        assertThat(accessOptions.findByCode("ELEVATOR").orElseThrow().getSurchargeFeeMinor()).isZero();
+        assertThat(accessOptions.findByCode("STAIRS").orElseThrow().getSurchargeFeeMinor()).isEqualTo(50000);
     }
 
     @Test
@@ -73,8 +105,9 @@ class MigrationsTest {
         var config = pricingConfig.findById(1L).orElseThrow();
 
         assertThat(config.getRoadDistanceFactor()).isEqualByComparingTo(new BigDecimal("1.3"));
-        assertThat(config.getGenericBaseFeeMinor()).isEqualTo(70000);
-        assertThat(config.getGenericPerKmRateMinor()).isEqualTo(2200);
+        // Raised in V4 so the per-km component clears the minimum-order floor
+        assertThat(config.getGenericBaseFeeMinor()).isEqualTo(150000);
+        assertThat(config.getGenericPerKmRateMinor()).isEqualTo(3500);
         assertThat(config.getRoundingUnitMinor()).isEqualTo(5000);
         assertThat(config.getMinimumOrderMinor()).isEqualTo(390000);
         assertThat(config.getCurrency()).isEqualTo("RSD");

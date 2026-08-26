@@ -21,6 +21,7 @@ class LoadSizeOptionRepositoryAdapter implements LoadSizeOptionRepository {
                 entity.getId(),
                 entity.getCode(),
                 entity.getLabel(),
+                Optional.ofNullable(entity.getDescription()),
                 new Money(entity.getSurchargeFeeMinor(), entity.getCurrency())));
     }
 }

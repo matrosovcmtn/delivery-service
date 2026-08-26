@@ -63,11 +63,35 @@ export interface components {
              */
             destinationCityId: number;
             /**
-             * @description Load size code, estimated by eye
-             * @example LIGHT
+             * Format: int64
+             * @description Optional district of the origin city
+             * @example 5
+             */
+            originDistrictId?: number | null;
+            /**
+             * Format: int64
+             * @description Optional district of the destination city
+             * @example 13
+             */
+            destinationDistrictId?: number | null;
+            /**
+             * @description Load size category (kg/dimension bracket)
+             * @example MEDIUM
              * @enum {string}
              */
-            loadSizeCode: "LIGHT" | "HEAVY";
+            loadSizeCode: "SMALL" | "MEDIUM" | "LARGE" | "XLARGE";
+            /**
+             * @description Crew: driver-loader only, or with an extra loader
+             * @example ONE
+             * @enum {string}
+             */
+            crewCode: "ONE" | "TWO";
+            /**
+             * @description Access at the endpoints
+             * @example ELEVATOR
+             * @enum {string}
+             */
+            accessCode: "ELEVATOR" | "STAIRS";
             /**
              * @description Urgency code
              * @example STANDARD
@@ -106,13 +130,27 @@ export interface components {
             /** @example Нови-Сад */
             destinationCity?: string;
             /**
+             * @description Selected origin district name; null when none
+             * @example Врачар
+             */
+            originDistrict?: string | null;
+            /**
+             * @description Selected destination district name; null when none
+             * @example Гроцка
+             */
+            destinationDistrict?: string | null;
+            /**
              * Format: int64
              * @description Approximate road distance in km; null for same-city delivery
-             * @example 96
+             * @example 94
              */
             distanceKm?: number;
-            /** @example LIGHT */
+            /** @example MEDIUM */
             loadSizeCode?: string;
+            /** @example ONE */
+            crewCode?: string;
+            /** @example ELEVATOR */
+            accessCode?: string;
             /** @example STANDARD */
             urgencyCode?: string;
             /** @example RSD */
@@ -121,7 +159,7 @@ export interface components {
             /**
              * Format: int64
              * @description Total in minor units (para, 1/100 RSD)
-             * @example 390000
+             * @example 480000
              */
             totalAmountMinor?: number;
         };
@@ -144,6 +182,24 @@ export interface components {
              * @example 20.4489
              */
             longitude?: number;
+            /** @description Selectable districts; empty when the city has none */
+            districts?: components["schemas"]["DistrictResponse"][];
+        };
+        /** @description A selectable district of a city with its remoteness surcharge */
+        DistrictResponse: {
+            /**
+             * Format: int64
+             * @example 13
+             */
+            id?: number;
+            /** @example Гроцка */
+            name?: string;
+            /**
+             * Format: int64
+             * @description Surcharge in minor units (para)
+             * @example 110000
+             */
+            surchargeAmountMinor?: number;
         };
     };
     responses: never;

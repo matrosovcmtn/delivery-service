@@ -7,8 +7,14 @@ package com.dstack.deliverycalc.domain.model;
 public enum QuoteLineType {
     /** Route price: flat tariff, or base + distance × per-km rate. */
     ROUTE_BASE,
-    /** Load size surcharge (zero for the light tier, but always listed). */
+    /** District remoteness surcharge — max of the selected endpoints. Omitted when zero. */
+    DISTRICT,
+    /** Load size surcharge (zero for the smallest category, but always listed). */
     LOAD_SIZE,
+    /** Extra loader surcharge. Omitted when zero. */
+    CREW,
+    /** No-elevator carry surcharge. Omitted when zero. */
+    ACCESS,
     /** Urgency effect: multiplier delta and/or flat surcharge. Omitted when zero. */
     URGENCY,
     /** Adjustment from rounding the total to the configured unit. Omitted when zero. */
