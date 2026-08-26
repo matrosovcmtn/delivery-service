@@ -1,0 +1,128 @@
+package com.dstack.deliverycalc.adapter.web;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.dstack.deliverycalc.application.InvalidQuoteRequestException;
+import com.dstack.deliverycalc.application.port.in.CalculateQuoteUseCase;
+import com.dstack.deliverycalc.domain.model.City;
+import com.dstack.deliverycalc.domain.model.LoadSizeOption;
+import com.dstack.deliverycalc.domain.model.Money;
+import com.dstack.deliverycalc.domain.model.Quote;
+import com.dstack.deliverycalc.domain.model.QuoteLine;
+import com.dstack.deliverycalc.domain.model.QuoteLineType;
+import com.dstack.deliverycalc.domain.model.UrgencyOption;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+@WebMvcTest(controllers = QuoteController.class,
+        properties = "app.cors.allowed-origins=http://localhost:5173")
+class QuoteControllerTest {
+
+    private static final String VALID_REQUEST = """
+            { "originCityId": 1, "destinationCityId": 2,
+              "loadSizeCode": "LIGHT", "urgencyCode": "STANDARD" }""";
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private CalculateQuoteUseCase calculateQuote;
+
+    @Test
+    void returnsTheContractQuoteJson() throws Exception {
+        when(calculateQuote.calculate(any())).thenReturn(contractExampleQuote());
+
+        mockMvc.perform(post("/api/v1/quotes").contentType(MediaType.APPLICATION_JSON).content(VALID_REQUEST))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.originCity").value("Белград"))
+                .andExpect(jsonPath("$.destinationCity").value("Нови-Сад"))
+                .andExpect(jsonPath("$.distanceKm").value(96))
+                .andExpect(jsonPath("$.loadSizeCode").value("LIGHT"))
+                .andExpect(jsonPath("$.urgencyCode").value("STANDARD"))
+                .andExpect(jsonPath("$.currency").value("RSD"))
+                .andExpect(jsonPath("$.breakdown[0].label").value("База (маршрут)"))
+                .andExpect(jsonPath("$.breakdown[0].amountMinor").value(190400))
+                .andExpect(jsonPath("$.breakdown[1].label").value("За объём груза"))
+                .andExpect(jsonPath("$.breakdown[2].label").value("Минимальная стоимость заказа"))
+                .andExpect(jsonPath("$.breakdown[2].amountMinor").value(199600))
+                .andExpect(jsonPath("$.totalAmountMinor").value(390000));
+    }
+
+    @Test
+    void distanceIsNullForSameCityQuotes() throws Exception {
+        when(calculateQuote.calculate(any())).thenReturn(sameCityQuote());
+
+        mockMvc.perform(post("/api/v1/quotes").contentType(MediaType.APPLICATION_JSON).content(VALID_REQUEST))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.distanceKm").value((Object) null));
+    }
+
+    @Test
+    void unknownCityBecomesA422ProblemDetail() throws Exception {
+        when(calculateQuote.calculate(any())).thenThrow(
+                new InvalidQuoteRequestException("destinationCityId", "must reference an active city"));
+
+        mockMvc.perform(post("/api/v1/quotes").contentType(MediaType.APPLICATION_JSON).content(VALID_REQUEST))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.title").value("Validation failed"))
+                .andExpect(jsonPath("$.status").value(422))
+                .andExpect(jsonPath("$.detail").value("destinationCityId must reference an active city"))
+                .andExpect(jsonPath("$.errors[0].field").value("destinationCityId"))
+                .andExpect(jsonPath("$.errors[0].message").value("must reference an active city"));
+    }
+
+    @Test
+    void missingRequiredFieldBecomesA422ProblemDetail() throws Exception {
+        mockMvc.perform(post("/api/v1/quotes").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "originCityId": 1, "loadSizeCode": "LIGHT", "urgencyCode": "STANDARD" }"""))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.title").value("Validation failed"))
+                .andExpect(jsonPath("$.errors[0].field").value("destinationCityId"));
+    }
+
+    private static Quote contractExampleQuote() {
+        return new Quote(
+                new City(1, "Белград", 44.7866, 20.4489, true),
+                new City(2, "Нови-Сад", 45.2671, 19.8335, true),
+                Optional.of(96L),
+                light(), standard(),
+                List.of(new QuoteLine(QuoteLineType.ROUTE_BASE, rsd(190400)),
+                        new QuoteLine(QuoteLineType.LOAD_SIZE, rsd(0)),
+                        new QuoteLine(QuoteLineType.MINIMUM_ORDER, rsd(199600))),
+                rsd(390000));
+    }
+
+    private static Quote sameCityQuote() {
+        var belgrade = new City(1, "Белград", 44.7866, 20.4489, true);
+        return new Quote(belgrade, belgrade, Optional.empty(), light(), standard(),
+                List.of(new QuoteLine(QuoteLineType.ROUTE_BASE, rsd(390000)),
+                        new QuoteLine(QuoteLineType.LOAD_SIZE, rsd(0))),
+                rsd(390000));
+    }
+
+    private static LoadSizeOption light() {
+        return new LoadSizeOption(1, "LIGHT", "Мало вещей", rsd(0));
+    }
+
+    private static UrgencyOption standard() {
+        return new UrgencyOption(1, "STANDARD", "Обычная", Optional.empty(), Optional.empty());
+    }
+
+    private static Money rsd(long amountMinor) {
+        return new Money(amountMinor, "RSD");
+    }
+}

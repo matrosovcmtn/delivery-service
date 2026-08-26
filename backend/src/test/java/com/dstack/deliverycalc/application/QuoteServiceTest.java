@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import com.dstack.deliverycalc.application.port.in.CalculateQuoteCommand;
+import com.dstack.deliverycalc.application.port.out.CityRepository;
 import com.dstack.deliverycalc.application.port.out.TariffRepository;
 import com.dstack.deliverycalc.domain.DistanceCalculator;
 import com.dstack.deliverycalc.domain.PriceCalculator;
@@ -101,10 +102,19 @@ class QuoteServiceTest {
                 new Money(70000, "RSD"), new Money(2200, "RSD"),
                 new Money(5000, "RSD"), new Money(390000, "RSD"));
 
+        var cityRepository = new CityRepository() {
+            @Override
+            public Optional<City> findActiveById(long id) {
+                return findAllActive().stream().filter(c -> c.id() == id).findFirst();
+            }
+
+            @Override
+            public List<City> findAllActive() {
+                return List.of(BELGRADE, NOVI_SAD, NIS).stream().filter(City::active).toList();
+            }
+        };
         return new QuoteService(
-                id -> List.of(BELGRADE, NOVI_SAD, NIS).stream()
-                        .filter(c -> c.id() == id && c.active())
-                        .findFirst(),
+                cityRepository,
                 tariffs,
                 code -> Optional.ofNullable(loadSizes.get(code)),
                 code -> Optional.ofNullable(urgencies.get(code)),
