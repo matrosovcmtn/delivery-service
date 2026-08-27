@@ -1,0 +1,11 @@
+# This image ships the prebuilt jar, so target/ must NOT be excluded here
+# (backend/.dockerignore excludes it for the source-building Dockerfile).
+src/
+.mvn/
+mvnw
+mvnw.cmd
+compose.yaml
+target/classes/
+target/test-classes/
+target/maven-status/
+target/generated-sources/

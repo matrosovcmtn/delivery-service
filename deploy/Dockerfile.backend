@@ -1,0 +1,9 @@
+# Runtime-only image for deployment: the jar is built natively on the
+# developer machine (Java bytecode is architecture-independent), so no JDK or
+# Maven runs under emulation when targeting a different CPU architecture.
+# Build context is the backend/ directory; run `./mvnw package` first.
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+COPY target/delivery-calculator-*.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]

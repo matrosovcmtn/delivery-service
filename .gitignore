@@ -16,3 +16,6 @@ docs/
 
 # OS
 .DS_Store
+
+# deploy secrets
+deploy/.env
