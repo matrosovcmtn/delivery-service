@@ -12,7 +12,7 @@ class QuoteTest {
     private static final City BELGRADE = new City(1, "Белград", 44.7866, 20.4489, true);
     private static final LoadSizeOption SMALL =
             new LoadSizeOption(1, "SMALL", "Небольшая посылка", Optional.of("до 10 кг"), new Money(0, "RSD"));
-    private static final CrewOption CREW_ONE = new CrewOption(1, "ONE", "Водитель-грузчик", new Money(0, "RSD"));
+    private static final CrewOption CREW_ONE = new CrewOption(1, "ONE", "1 грузчик", new Money(0, "RSD"));
     private static final AccessOption ELEVATOR = new AccessOption(1, "ELEVATOR", "Лифт есть", new Money(0, "RSD"));
     private static final UrgencyOption STANDARD =
             new UrgencyOption(1, "STANDARD", "Обычная", Optional.empty(), Optional.empty());

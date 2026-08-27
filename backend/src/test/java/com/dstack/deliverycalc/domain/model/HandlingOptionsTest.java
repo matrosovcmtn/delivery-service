@@ -10,7 +10,7 @@ class HandlingOptionsTest {
 
     @Test
     void createsValidCrewOption() {
-        var two = new CrewOption(2, "TWO", "Водитель + грузчик", new Money(100000, "RSD"));
+        var two = new CrewOption(2, "TWO", "2 грузчика", new Money(100000, "RSD"));
 
         assertThat(two.code()).isEqualTo("TWO");
         assertThat(two.surcharge().amountMinor()).isEqualTo(100000);
@@ -28,7 +28,7 @@ class HandlingOptionsTest {
     void rejectsBlankCodeOrLabel() {
         var zero = new Money(0, "RSD");
 
-        assertThatIllegalArgumentException().isThrownBy(() -> new CrewOption(1, "", "Водитель", zero));
+        assertThatIllegalArgumentException().isThrownBy(() -> new CrewOption(1, "", "1 грузчик", zero));
         assertThatIllegalArgumentException().isThrownBy(() -> new CrewOption(1, "ONE", " ", zero));
         assertThatIllegalArgumentException().isThrownBy(() -> new AccessOption(1, "", "Лифт", zero));
         assertThatIllegalArgumentException().isThrownBy(() -> new AccessOption(1, "ELEVATOR", " ", zero));
@@ -37,7 +37,7 @@ class HandlingOptionsTest {
     @Test
     void rejectsNegativeSurcharge() {
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> new CrewOption(1, "ONE", "Водитель", new Money(-1, "RSD")));
+                .isThrownBy(() -> new CrewOption(1, "ONE", "1 грузчик", new Money(-1, "RSD")));
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> new AccessOption(1, "ELEVATOR", "Лифт", new Money(-1, "RSD")));
     }

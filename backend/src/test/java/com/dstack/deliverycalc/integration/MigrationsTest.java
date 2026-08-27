@@ -84,7 +84,9 @@ class MigrationsTest {
 
     @Test
     void seedsCrewAndAccessOptions() {
-        assertThat(crewOptions.findByCode("ONE").orElseThrow().getSurchargeFeeMinor()).isZero();
+        var oneLoader = crewOptions.findByCode("ONE").orElseThrow();
+        assertThat(oneLoader.getSurchargeFeeMinor()).isZero();
+        assertThat(oneLoader.getLabel()).isEqualTo("1 грузчик");
         assertThat(crewOptions.findByCode("TWO").orElseThrow().getSurchargeFeeMinor()).isEqualTo(100000);
         assertThat(accessOptions.findByCode("ELEVATOR").orElseThrow().getSurchargeFeeMinor()).isZero();
         assertThat(accessOptions.findByCode("STAIRS").orElseThrow().getSurchargeFeeMinor()).isEqualTo(50000);
@@ -96,8 +98,10 @@ class MigrationsTest {
         assertThat(standard.getMultiplier()).isNull();
         assertThat(standard.getFlatSurchargeMinor()).isNull();
 
+        // V5 replaced the ×1.5 multiplier with a flat fee
         var sameDay = urgencyOptions.findByCode("SAME_DAY").orElseThrow();
-        assertThat(sameDay.getMultiplier()).isEqualByComparingTo(new BigDecimal("1.5"));
+        assertThat(sameDay.getMultiplier()).isNull();
+        assertThat(sameDay.getFlatSurchargeMinor()).isEqualTo(50000);
     }
 
     @Test

@@ -14,8 +14,8 @@ export const strings = {
   accessLabel: 'Подъём',
   urgencyLabel: 'Срочность',
   crews: {
-    ONE: 'Водитель-грузчик',
-    TWO: 'Водитель + грузчик',
+    ONE: '1 грузчик',
+    TWO: '2 грузчика',
   } as Record<string, string>,
   accesses: {
     ELEVATOR: 'Лифт / 1-й этаж',

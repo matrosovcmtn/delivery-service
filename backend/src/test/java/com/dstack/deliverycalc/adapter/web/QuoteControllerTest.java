@@ -134,7 +134,7 @@ class QuoteControllerTest {
     }
 
     private static CrewOption crewOne() {
-        return new CrewOption(1, "ONE", "Водитель-грузчик", rsd(0));
+        return new CrewOption(1, "ONE", "1 грузчик", rsd(0));
     }
 
     private static AccessOption elevator() {

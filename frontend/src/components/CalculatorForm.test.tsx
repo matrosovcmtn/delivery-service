@@ -101,7 +101,7 @@ describe('CalculatorForm', () => {
     await userEvent.click(screen.getByRole('button', { name: /Крупный груз/ }))
     expect(onChange).toHaveBeenCalledWith({ ...VALUE, loadSizeCode: 'LARGE' })
 
-    await userEvent.click(screen.getByRole('button', { name: 'Водитель + грузчик' }))
+    await userEvent.click(screen.getByRole('button', { name: '2 грузчика' }))
     expect(onChange).toHaveBeenCalledWith({ ...VALUE, crewCode: 'TWO' })
 
     await userEvent.click(screen.getByRole('button', { name: 'Пешком выше 1-го' }))

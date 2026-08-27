@@ -142,8 +142,8 @@ class QuoteServiceTest {
                 "MEDIUM", new LoadSizeOption(2, "MEDIUM", "Средний груз",
                         Optional.of("10–50 кг"), new Money(30000, "RSD")));
         Map<String, CrewOption> crews = Map.of(
-                "ONE", new CrewOption(1, "ONE", "Водитель-грузчик", new Money(0, "RSD")),
-                "TWO", new CrewOption(2, "TWO", "Водитель + грузчик", new Money(100000, "RSD")));
+                "ONE", new CrewOption(1, "ONE", "1 грузчик", new Money(0, "RSD")),
+                "TWO", new CrewOption(2, "TWO", "2 грузчика", new Money(100000, "RSD")));
         Map<String, AccessOption> accesses = Map.of(
                 "ELEVATOR", new AccessOption(1, "ELEVATOR", "Лифт есть", new Money(0, "RSD")),
                 "STAIRS", new AccessOption(2, "STAIRS", "Без лифта", new Money(50000, "RSD")));

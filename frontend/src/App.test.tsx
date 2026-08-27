@@ -109,7 +109,7 @@ describe('App', () => {
     await userEvent.selectOptions(screen.getByLabelText('Район отправления'), '2')
     await waitFor(() => expect(lastBody.originDistrictId).toBe(2))
 
-    await userEvent.click(screen.getByRole('button', { name: 'Водитель + грузчик' }))
+    await userEvent.click(screen.getByRole('button', { name: '2 грузчика' }))
     await waitFor(() => expect(lastBody.crewCode).toBe('TWO'))
   })
 

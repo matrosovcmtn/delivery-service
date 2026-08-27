@@ -44,8 +44,8 @@ class PriceCalculatorTest {
     private static final LoadSizeOption MEDIUM =
             new LoadSizeOption(2, "MEDIUM", "Средний груз", Optional.of("10–50 кг"), rsd(30000));
 
-    private static final CrewOption CREW_ONE = new CrewOption(1, "ONE", "Водитель-грузчик", rsd(0));
-    private static final CrewOption CREW_TWO = new CrewOption(2, "TWO", "Водитель + грузчик", rsd(100000));
+    private static final CrewOption CREW_ONE = new CrewOption(1, "ONE", "1 грузчик", rsd(0));
+    private static final CrewOption CREW_TWO = new CrewOption(2, "TWO", "2 грузчика", rsd(100000));
 
     private static final AccessOption ELEVATOR = new AccessOption(1, "ELEVATOR", "Лифт есть", rsd(0));
     private static final AccessOption STAIRS = new AccessOption(2, "STAIRS", "Без лифта", rsd(50000));

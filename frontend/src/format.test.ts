@@ -37,7 +37,7 @@ describe('buildOrderText', () => {
     expect(text).toContain('Откуда: Белград')
     expect(text).toContain('Куда: Нови-Сад')
     expect(text).toContain('Груз: Крупный груз (50–150 кг · мебель, техника)')
-    expect(text).toContain('Грузчики: Водитель + грузчик')
+    expect(text).toContain('Грузчики: 2 грузчика')
     expect(text).toContain('Подъём: Пешком выше 1-го')
     expect(text).toContain('Срочность: Срочная · сегодня')
     expect(text).toContain('4 600 RSD')
