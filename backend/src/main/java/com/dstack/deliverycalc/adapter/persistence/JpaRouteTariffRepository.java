@@ -7,7 +7,4 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface JpaRouteTariffRepository extends JpaRepository<RouteTariffEntity, Long> {
 
     Optional<RouteTariffEntity> findByOriginCityIdAndDestinationCityId(long originCityId, long destinationCityId);
-
-    /** Same-city tariffs are stored with a null destination. */
-    Optional<RouteTariffEntity> findByOriginCityIdAndDestinationCityIdIsNull(long originCityId);
 }

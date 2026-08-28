@@ -1,6 +1,5 @@
 package com.dstack.deliverycalc.domain;
 
-import com.dstack.deliverycalc.domain.model.District;
 import com.dstack.deliverycalc.domain.model.Money;
 import com.dstack.deliverycalc.domain.model.Quote;
 import com.dstack.deliverycalc.domain.model.QuoteLine;
@@ -11,61 +10,36 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
- * The pricing algorithm (SPEC §3): route price (specific tariff, or the
- * generic distance formula when none exists), district remoteness surcharge
- * (max of the selected endpoints), load-size, crew and access surcharges,
- * urgency, rounding to the configured unit, then the minimum-order clamp.
- * Every step that changes the price contributes an explicit breakdown line,
- * so the breakdown always sums to the total.
+ * The pricing algorithm (SPEC §3): one of two mutually exclusive bases —
+ * hours × rate for in-city work, or the fixed tariff for an intercity pair —
+ * then urgency, rounding to the configured unit, and a defensive
+ * minimum-order clamp. Every step that changes the price contributes an
+ * explicit breakdown line, so the breakdown always sums to the total.
+ * Distance never enters the price.
  */
 public final class PriceCalculator {
 
     public Quote calculate(PricingInput input) {
-        String currency = input.config().genericBaseFee().currency();
-        input.routeTariff().ifPresent(t -> requireCurrency(t.baseFee(), currency, "route tariff"));
-        input.originDistrict().ifPresent(d -> requireCurrency(d.surcharge(), currency, "origin district"));
-        input.destinationDistrict()
-                .ifPresent(d -> requireCurrency(d.surcharge(), currency, "destination district"));
-        requireCurrency(input.loadSize().surcharge(), currency, "load size surcharge");
-        requireCurrency(input.crew().surcharge(), currency, "crew surcharge");
-        requireCurrency(input.access().surcharge(), currency, "access surcharge");
-        input.urgency().flatSurcharge().ifPresent(s -> requireCurrency(s, currency, "urgency flat surcharge"));
-
-        long base = input.routeTariff()
-                .map(t -> t.baseFee().amountMinor()
-                        + t.perKmRate().map(rate -> rate.amountMinor() * input.distanceKm()).orElse(0L))
-                .orElseGet(() -> input.config().genericBaseFee().amountMinor()
-                        + input.config().genericPerKmRate().amountMinor() * input.distanceKm());
+        String currency = input.config().roundingUnit().currency();
 
         List<QuoteLine> lines = new ArrayList<>();
-        lines.add(new QuoteLine(QuoteLineType.ROUTE_BASE, new Money(base, currency)));
-        long subtotal = base;
-
-        long districtSurcharge = Math.max(
-                input.originDistrict().map(District::surcharge).map(Money::amountMinor).orElse(0L),
-                input.destinationDistrict().map(District::surcharge).map(Money::amountMinor).orElse(0L));
-        if (districtSurcharge != 0) {
-            lines.add(new QuoteLine(QuoteLineType.DISTRICT, new Money(districtSurcharge, currency)));
-            subtotal += districtSurcharge;
+        long subtotal;
+        if (input.isHourly()) {
+            Money work = input.hourlyRate().totalFor(input.estimatedHours());
+            requireCurrency(work, currency, "hourly rate");
+            lines.add(new QuoteLine(QuoteLineType.HOURLY_WORK, work));
+            subtotal = work.amountMinor();
+        } else {
+            Money fee = input.routeTariff().fee();
+            requireCurrency(fee, currency, "route tariff");
+            lines.add(new QuoteLine(QuoteLineType.ROUTE_FEE, fee));
+            subtotal = fee.amountMinor();
         }
 
-        lines.add(new QuoteLine(QuoteLineType.LOAD_SIZE, input.loadSize().surcharge()));
-        subtotal += input.loadSize().surcharge().amountMinor();
-
-        long crewSurcharge = input.crew().surcharge().amountMinor();
-        if (crewSurcharge != 0) {
-            lines.add(new QuoteLine(QuoteLineType.CREW, new Money(crewSurcharge, currency)));
-            subtotal += crewSurcharge;
-        }
-
-        long accessSurcharge = input.access().surcharge().amountMinor();
-        if (accessSurcharge != 0) {
-            lines.add(new QuoteLine(QuoteLineType.ACCESS, new Money(accessSurcharge, currency)));
-            subtotal += accessSurcharge;
-        }
-
+        input.urgency().flatSurcharge().ifPresent(s -> requireCurrency(s, currency, "urgency flat surcharge"));
         long urgencyAmount = urgencyAmount(subtotal, input.urgency());
         if (urgencyAmount != 0) {
             lines.add(new QuoteLine(QuoteLineType.URGENCY, new Money(urgencyAmount, currency)));
@@ -85,13 +59,10 @@ public final class PriceCalculator {
             total = minimum;
         }
 
-        Optional<Long> shownDistanceKm = input.origin().id() == input.destination().id()
-                ? Optional.empty()
-                : Optional.of(input.distanceKm());
         return new Quote(input.origin(), input.destination(),
-                input.originDistrict(), input.destinationDistrict(), shownDistanceKm,
-                input.loadSize(), input.crew(), input.access(), input.urgency(),
-                lines, new Money(total, currency));
+                input.isHourly() ? OptionalInt.of(input.estimatedHours()) : OptionalInt.empty(),
+                input.isHourly() ? Optional.empty() : Optional.of(input.distanceKm()),
+                input.urgency(), lines, new Money(total, currency));
     }
 
     private long urgencyAmount(long subtotal, UrgencyOption urgency) {

@@ -4,61 +4,51 @@ import type { QuoteResponse } from './api/client'
 
 describe('formatRsd', () => {
   it('converts minor units to grouped major units', () => {
-    expect(formatRsd(460000)).toBe('4 600 RSD')
-    expect(formatRsd(390000)).toBe('3 900 RSD')
-    expect(formatRsd(123456789)).toBe('1 234 567 RSD')
+    expect(formatRsd(460000)).toBe('4 600 RSD')
+    expect(formatRsd(400000)).toBe('4 000 RSD')
+    expect(formatRsd(123456789)).toBe('1 234 567 RSD')
   })
 
   it('handles zero and negative rounding amounts', () => {
-    expect(formatRsd(0)).toBe('0 RSD')
-    expect(formatRsd(-2200)).toBe('−22 RSD')
+    expect(formatRsd(0)).toBe('0 RSD')
+    expect(formatRsd(-2200)).toBe('−22 RSD')
   })
 })
 
 describe('buildOrderText', () => {
-  const quote: QuoteResponse = {
+  const hourly: QuoteResponse = {
     originCity: 'Белград',
-    destinationCity: 'Нови-Сад',
-    originDistrict: null,
-    destinationDistrict: null,
-    distanceKm: 94,
-    loadSizeCode: 'LARGE',
-    crewCode: 'TWO',
-    accessCode: 'STAIRS',
-    urgencyCode: 'SAME_DAY',
+    destinationCity: 'Белград',
+    estimatedHours: 3,
+    distanceKm: null,
+    urgencyCode: 'STANDARD',
     currency: 'RSD',
     breakdown: [],
-    totalAmountMinor: 460000,
+    totalAmountMinor: 600000,
   }
 
-  it('renders the request the courier reads', () => {
-    const text = buildOrderText(quote)
+  it('states the hours for an in-city job', () => {
+    const text = buildOrderText(hourly)
 
     expect(text).toContain('Откуда: Белград')
-    expect(text).toContain('Куда: Нови-Сад')
-    expect(text).toContain('Груз: Крупный груз (50–150 кг · мебель, техника)')
-    expect(text).toContain('Грузчики: 2 грузчика')
-    expect(text).toContain('Подъём: Пешком выше 1-го')
-    expect(text).toContain('Срочность: Срочная · сегодня')
-    expect(text).toContain('4 600 RSD')
+    expect(text).toContain('Куда: Белград (по городу)')
+    expect(text).toContain('Часов работы: 3')
+    expect(text).toContain('Срочность: Обычная · 1–2 дня')
+    expect(text).toContain('6 000 RSD')
   })
 
-  it('names the districts when they are picked', () => {
+  it('omits the hours for an intercity job', () => {
     const text = buildOrderText({
-      ...quote,
-      destinationCity: 'Белград',
-      originDistrict: 'Врачар',
-      destinationDistrict: 'Гроцка',
-      distanceKm: undefined,
+      ...hourly,
+      destinationCity: 'Нови-Сад',
+      estimatedHours: null,
+      distanceKm: 94,
+      urgencyCode: 'SAME_DAY',
+      totalAmountMinor: 600000,
     })
 
-    expect(text).toContain('Откуда: Белград, Врачар')
-    expect(text).toContain('Куда: Белград, Гроцка')
-  })
-
-  it('marks same-city delivery explicitly when no district is picked', () => {
-    const text = buildOrderText({ ...quote, destinationCity: 'Белград', distanceKm: undefined })
-
-    expect(text).toContain('Куда: Белград (по городу)')
+    expect(text).toContain('Куда: Нови-Сад')
+    expect(text).not.toContain('Часов работы')
+    expect(text).toContain('Срочность: Срочная · сегодня')
   })
 })

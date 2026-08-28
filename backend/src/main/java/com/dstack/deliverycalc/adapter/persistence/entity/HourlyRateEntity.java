@@ -7,46 +7,31 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "city_district")
-public class CityDistrictEntity {
+@Table(name = "hourly_rate")
+public class HourlyRateEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long cityId;
-    private String name;
-    private double latitude;
-    private double longitude;
-    private long surchargeFeeMinor;
+    private long ratePerHourMinor;
+    private int minimumHours;
     private String currency;
     private boolean active;
 
-    protected CityDistrictEntity() {
+    protected HourlyRateEntity() {
     }
 
     public Long getId() {
         return id;
     }
 
-    public Long getCityId() {
-        return cityId;
+    public long getRatePerHourMinor() {
+        return ratePerHourMinor;
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public double getLatitude() {
-        return latitude;
-    }
-
-    public double getLongitude() {
-        return longitude;
-    }
-
-    public long getSurchargeFeeMinor() {
-        return surchargeFeeMinor;
+    public int getMinimumHours() {
+        return minimumHours;
     }
 
     public String getCurrency() {

@@ -20,8 +20,7 @@ public class RouteTariffEntity {
 
     private Long originCityId;
     private Long destinationCityId;
-    private long baseFeeMinor;
-    private Long perKmRateMinor;
+    private long feeMinor;
     private String currency;
 
     protected RouteTariffEntity() {
@@ -39,12 +38,8 @@ public class RouteTariffEntity {
         return destinationCityId;
     }
 
-    public long getBaseFeeMinor() {
-        return baseFeeMinor;
-    }
-
-    public Long getPerKmRateMinor() {
-        return perKmRateMinor;
+    public long getFeeMinor() {
+        return feeMinor;
     }
 
     public String getCurrency() {

@@ -3,43 +3,29 @@ package com.dstack.deliverycalc.domain.model;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class RouteTariffTest {
 
-    private static final Money RSD_3900 = new Money(390000, "RSD");
-
     @Test
-    void sameCityTariffHasNoDestination() {
-        var tariff = new RouteTariff(1, 1, Optional.empty(), RSD_3900, Optional.empty());
+    void carriesTheFlatFeeForAnOrderedPair() {
+        var tariff = new RouteTariff(1, 1, 2, new Money(550000, "RSD"));
 
-        assertThat(tariff.isSameCity()).isTrue();
+        assertThat(tariff.originCityId()).isEqualTo(1);
+        assertThat(tariff.destinationCityId()).isEqualTo(2);
+        assertThat(tariff.fee().amountMinor()).isEqualTo(550000);
     }
 
     @Test
-    void intercityTariffKeepsDestinationAndRate() {
-        var tariff = new RouteTariff(1, 1, Optional.of(2L), RSD_3900, Optional.of(new Money(2200, "RSD")));
-
-        assertThat(tariff.isSameCity()).isFalse();
-        assertThat(tariff.perKmRate()).contains(new Money(2200, "RSD"));
-    }
-
-    @Test
-    void rejectsNegativeBaseFee() {
+    void rejectsASameCityPair() {
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> new RouteTariff(1, 1, Optional.empty(), new Money(-1, "RSD"), Optional.empty()));
+                .isThrownBy(() -> new RouteTariff(1, 1, 1, new Money(550000, "RSD")))
+                .withMessageContaining("two different cities");
     }
 
     @Test
-    void rejectsNegativePerKmRate() {
+    void rejectsANegativeFee() {
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> new RouteTariff(1, 1, Optional.of(2L), RSD_3900, Optional.of(new Money(-1, "RSD"))));
-    }
-
-    @Test
-    void rejectsPerKmRateInDifferentCurrency() {
-        assertThatIllegalArgumentException()
-                .isThrownBy(() -> new RouteTariff(1, 1, Optional.of(2L), RSD_3900, Optional.of(new Money(22, "EUR"))));
+                .isThrownBy(() -> new RouteTariff(1, 1, 2, new Money(-1, "RSD")));
     }
 }

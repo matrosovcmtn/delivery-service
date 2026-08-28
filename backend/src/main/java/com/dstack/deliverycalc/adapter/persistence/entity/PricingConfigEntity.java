@@ -14,8 +14,6 @@ public class PricingConfigEntity {
     private Long id;
 
     private BigDecimal roadDistanceFactor;
-    private long genericBaseFeeMinor;
-    private long genericPerKmRateMinor;
     private long roundingUnitMinor;
     private long minimumOrderMinor;
     private String currency;
@@ -29,14 +27,6 @@ public class PricingConfigEntity {
 
     public BigDecimal getRoadDistanceFactor() {
         return roadDistanceFactor;
-    }
-
-    public long getGenericBaseFeeMinor() {
-        return genericBaseFeeMinor;
-    }
-
-    public long getGenericPerKmRateMinor() {
-        return genericPerKmRateMinor;
     }
 
     public long getRoundingUnitMinor() {

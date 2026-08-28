@@ -5,9 +5,9 @@ import java.util.Optional;
 
 public interface TariffRepository {
 
-    /** The tariff for delivery within one city, if a specific one exists. */
-    Optional<RouteTariff> findSameCity(long cityId);
-
-    /** The tariff for an ordered intercity pair, if a specific one exists. */
+    /**
+     * The tariff for an ordered intercity pair. Empty means the route is not
+     * served — never a reason to fall back to a formula (SPEC §3).
+     */
     Optional<RouteTariff> findBetween(long originCityId, long destinationCityId);
 }

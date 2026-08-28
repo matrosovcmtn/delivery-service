@@ -24,6 +24,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pricing-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Hourly terms and urgency choices
+         * @description Reference data for building a quote form: the in-city hourly rate, the minimum billable hours and the urgency options. Clients read the minimum from here rather than hardcoding it.
+         */
+        get: operations["pricingOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cities": {
         parameters: {
             query?: never;
@@ -59,39 +79,15 @@ export interface components {
             /**
              * Format: int64
              * @description Id of an active destination city; may equal the origin for same-city delivery
-             * @example 2
+             * @example 1
              */
             destinationCityId: number;
             /**
-             * Format: int64
-             * @description Optional district of the origin city
-             * @example 5
+             * Format: int32
+             * @description Hours of courier time — required when origin and destination are the same city, and must be at least the configured minimum. Ignored for intercity routes.
+             * @example 3
              */
-            originDistrictId?: number | null;
-            /**
-             * Format: int64
-             * @description Optional district of the destination city
-             * @example 13
-             */
-            destinationDistrictId?: number | null;
-            /**
-             * @description Load size category (kg/dimension bracket)
-             * @example MEDIUM
-             * @enum {string}
-             */
-            loadSizeCode: "SMALL" | "MEDIUM" | "LARGE" | "XLARGE";
-            /**
-             * @description Crew: driver-loader only, or with an extra loader
-             * @example ONE
-             * @enum {string}
-             */
-            crewCode: "ONE" | "TWO";
-            /**
-             * @description Access at the endpoints
-             * @example ELEVATOR
-             * @enum {string}
-             */
-            accessCode: "ELEVATOR" | "STAIRS";
+            estimatedHours?: number | null;
             /**
              * @description Urgency code
              * @example STANDARD
@@ -130,27 +126,17 @@ export interface components {
             /** @example Нови-Сад */
             destinationCity?: string;
             /**
-             * @description Selected origin district name; null when none
-             * @example Врачар
+             * Format: int32
+             * @description Hours billed; null for intercity routes
+             * @example 3
              */
-            originDistrict?: string | null;
-            /**
-             * @description Selected destination district name; null when none
-             * @example Гроцка
-             */
-            destinationDistrict?: string | null;
+            estimatedHours?: number | null;
             /**
              * Format: int64
-             * @description Approximate road distance in km; null for same-city delivery
+             * @description Approximate road distance in km; null for same-city delivery. Informational only — no pricing step reads it.
              * @example 94
              */
-            distanceKm?: number;
-            /** @example MEDIUM */
-            loadSizeCode?: string;
-            /** @example ONE */
-            crewCode?: string;
-            /** @example ELEVATOR */
-            accessCode?: string;
+            distanceKm?: number | null;
             /** @example STANDARD */
             urgencyCode?: string;
             /** @example RSD */
@@ -159,9 +145,34 @@ export interface components {
             /**
              * Format: int64
              * @description Total in minor units (para, 1/100 RSD)
-             * @example 480000
+             * @example 600000
              */
             totalAmountMinor?: number;
+        };
+        /** @description Reference data for building a quote request */
+        PricingOptionsResponse: {
+            /**
+             * Format: int64
+             * @description In-city rate per hour, in minor units
+             * @example 200000
+             */
+            ratePerHourMinor?: number;
+            /**
+             * Format: int32
+             * @description Shortest billable in-city job
+             * @example 2
+             */
+            minimumHours?: number;
+            /** @example RSD */
+            currency?: string;
+            urgencyOptions?: components["schemas"]["UrgencyOptionResponse"][];
+        };
+        /** @description An urgency choice offered to the client */
+        UrgencyOptionResponse: {
+            /** @example SAME_DAY */
+            code?: string;
+            /** @example Срочная · сегодня */
+            label?: string;
         };
         /** @description A city the courier currently serves */
         CityResponse: {
@@ -182,24 +193,6 @@ export interface components {
              * @example 20.4489
              */
             longitude?: number;
-            /** @description Selectable districts; empty when the city has none */
-            districts?: components["schemas"]["DistrictResponse"][];
-        };
-        /** @description A selectable district of a city with its remoteness surcharge */
-        DistrictResponse: {
-            /**
-             * Format: int64
-             * @example 13
-             */
-            id?: number;
-            /** @example Гроцка */
-            name?: string;
-            /**
-             * Format: int64
-             * @description Surcharge in minor units (para)
-             * @example 110000
-             */
-            surchargeAmountMinor?: number;
         };
     };
     responses: never;
@@ -239,6 +232,26 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pricingOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PricingOptionsResponse"];
                 };
             };
         };

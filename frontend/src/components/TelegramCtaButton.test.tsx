@@ -6,15 +6,12 @@ import type { QuoteResponse } from '../api/client'
 const QUOTE: QuoteResponse = {
   originCity: 'Белград',
   destinationCity: 'Белград',
-  originDistrict: 'Врачар',
-  destinationDistrict: null,
-  loadSizeCode: 'SMALL',
-  crewCode: 'ONE',
-  accessCode: 'ELEVATOR',
+  estimatedHours: 2,
+  distanceKm: null,
   urgencyCode: 'STANDARD',
   currency: 'RSD',
   breakdown: [],
-  totalAmountMinor: 390000,
+  totalAmountMinor: 400000,
 }
 
 describe('TelegramCtaButton', () => {
@@ -27,8 +24,8 @@ describe('TelegramCtaButton', () => {
 
     const text = decodeURIComponent(href.split('?text=')[1])
     expect(text).toContain('Здравствуйте! Хочу заказать доставку.')
-    expect(text).toContain('Откуда: Белград, Врачар')
-    expect(text).toContain('3 900 RSD')
+    expect(text).toContain('Часов работы: 2')
+    expect(text).toContain('4 000 RSD')
   })
 
   it('opens in a new tab safely', () => {

@@ -14,4 +14,6 @@ export type City = components['schemas']['CityResponse']
 export type QuoteRequest = components['schemas']['QuoteRequest']
 export type QuoteResponse = components['schemas']['QuoteResponse']
 export type QuoteLine = components['schemas']['QuoteLineResponse']
-export type CityDistrict = components['schemas']['DistrictResponse']
+export type PricingOptions = components['schemas']['PricingOptionsResponse']
+/** Urgency codes the API accepts; the labels come from /pricing-options at runtime. */
+export type UrgencyCode = NonNullable<QuoteRequest['urgencyCode']>

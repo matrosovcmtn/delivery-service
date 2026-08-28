@@ -24,8 +24,6 @@ class PricingConfigRepositoryAdapter implements PricingConfigRepository {
         String currency = entity.getCurrency();
         return new PricingConfig(
                 entity.getRoadDistanceFactor(),
-                new Money(entity.getGenericBaseFeeMinor(), currency),
-                new Money(entity.getGenericPerKmRateMinor(), currency),
                 new Money(entity.getRoundingUnitMinor(), currency),
                 new Money(entity.getMinimumOrderMinor(), currency));
     }

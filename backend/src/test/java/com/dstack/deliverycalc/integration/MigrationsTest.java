@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.dstack.deliverycalc.TestcontainersConfiguration;
 import com.dstack.deliverycalc.adapter.persistence.JpaCityRepository;
-import com.dstack.deliverycalc.adapter.persistence.JpaLoadSizeOptionRepository;
+import com.dstack.deliverycalc.adapter.persistence.JpaHourlyRateRepository;
 import com.dstack.deliverycalc.adapter.persistence.JpaPricingConfigRepository;
 import com.dstack.deliverycalc.adapter.persistence.JpaRouteTariffRepository;
 import com.dstack.deliverycalc.adapter.persistence.JpaUrgencyOptionRepository;
@@ -26,19 +26,13 @@ class MigrationsTest {
     @Autowired
     private JpaCityRepository cities;
     @Autowired
-    private JpaRouteTariffRepository routeTariffs;
+    private JpaHourlyRateRepository hourlyRates;
     @Autowired
-    private JpaLoadSizeOptionRepository loadSizeOptions;
+    private JpaRouteTariffRepository routeTariffs;
     @Autowired
     private JpaUrgencyOptionRepository urgencyOptions;
     @Autowired
     private JpaPricingConfigRepository pricingConfig;
-    @Autowired
-    private com.dstack.deliverycalc.adapter.persistence.JpaCityDistrictRepository cityDistricts;
-    @Autowired
-    private com.dstack.deliverycalc.adapter.persistence.JpaCrewOptionRepository crewOptions;
-    @Autowired
-    private com.dstack.deliverycalc.adapter.persistence.JpaAccessOptionRepository accessOptions;
 
     @Test
     void seedsEightCitiesWithOnlyBelgradeAndNoviSadActive() {
@@ -49,47 +43,31 @@ class MigrationsTest {
     }
 
     @Test
-    void seedsBelgradeSameCityFlatTariff() {
-        var belgrade = cities.findByActiveTrueOrderByName().getFirst();
+    void seedsTheHourlyRate() {
+        var rate = hourlyRates.findFirstByActiveTrueOrderByIdAsc().orElseThrow();
 
-        var tariff = routeTariffs.findByOriginCityIdAndDestinationCityIdIsNull(belgrade.getId()).orElseThrow();
-        assertThat(tariff.getBaseFeeMinor()).isEqualTo(390000);
-        assertThat(tariff.getPerKmRateMinor()).isNull();
-        assertThat(tariff.getCurrency()).isEqualTo("RSD");
+        assertThat(rate.getRatePerHourMinor()).isEqualTo(200000);
+        assertThat(rate.getMinimumHours()).isEqualTo(2);
+        assertThat(rate.getCurrency()).isEqualTo("RSD");
     }
 
     @Test
-    void seedsLoadSizeCategoriesWithRanges() {
-        assertThat(loadSizeOptions.count()).isEqualTo(4);
-        var small = loadSizeOptions.findByCode("SMALL").orElseThrow();
-        assertThat(small.getSurchargeFeeMinor()).isZero();
-        assertThat(small.getDescription()).contains("10 кг");
-        assertThat(loadSizeOptions.findByCode("MEDIUM").orElseThrow().getSurchargeFeeMinor()).isEqualTo(30000);
-        assertThat(loadSizeOptions.findByCode("LARGE").orElseThrow().getSurchargeFeeMinor()).isEqualTo(80000);
-        assertThat(loadSizeOptions.findByCode("XLARGE").orElseThrow().getSurchargeFeeMinor()).isEqualTo(150000);
+    void seedsTheIntercityTariffInBothDirections() {
+        var active = cities.findByActiveTrueOrderByName();
+        long belgrade = active.get(0).getId();
+        long noviSad = active.get(1).getId();
+
+        assertThat(routeTariffs.count()).isEqualTo(2);
+        assertThat(routeTariffs.findByOriginCityIdAndDestinationCityId(belgrade, noviSad).orElseThrow()
+                .getFeeMinor()).isEqualTo(550000);
+        assertThat(routeTariffs.findByOriginCityIdAndDestinationCityId(noviSad, belgrade).orElseThrow()
+                .getFeeMinor()).isEqualTo(550000);
     }
 
     @Test
-    void seedsBelgradeDistrictsWithRemotenessTiers() {
-        var belgrade = cities.findByActiveTrueOrderByName().getFirst();
-        var districts = cityDistricts.findByCityIdAndActiveTrueOrderBySurchargeFeeMinorAscNameAsc(
-                belgrade.getId());
-
-        assertThat(districts).hasSize(13);
-        assertThat(districts.getFirst().getSurchargeFeeMinor()).isZero();
-        assertThat(districts.getLast().getName()).isEqualTo("Гроцка");
-        assertThat(districts.getLast().getSurchargeFeeMinor()).isEqualTo(110000);
-        assertThat(districts).extracting(e -> e.getName()).contains("Врачар", "Нови-Београд", "Земун");
-    }
-
-    @Test
-    void seedsCrewAndAccessOptions() {
-        var oneLoader = crewOptions.findByCode("ONE").orElseThrow();
-        assertThat(oneLoader.getSurchargeFeeMinor()).isZero();
-        assertThat(oneLoader.getLabel()).isEqualTo("1 грузчик");
-        assertThat(crewOptions.findByCode("TWO").orElseThrow().getSurchargeFeeMinor()).isEqualTo(100000);
-        assertThat(accessOptions.findByCode("ELEVATOR").orElseThrow().getSurchargeFeeMinor()).isZero();
-        assertThat(accessOptions.findByCode("STAIRS").orElseThrow().getSurchargeFeeMinor()).isEqualTo(50000);
+    void keepsNoSameCityTariffRows() {
+        assertThat(routeTariffs.findAll())
+                .allSatisfy(t -> assertThat(t.getOriginCityId()).isNotEqualTo(t.getDestinationCityId()));
     }
 
     @Test
@@ -98,7 +76,6 @@ class MigrationsTest {
         assertThat(standard.getMultiplier()).isNull();
         assertThat(standard.getFlatSurchargeMinor()).isNull();
 
-        // V5 replaced the ×1.5 multiplier with a flat fee
         var sameDay = urgencyOptions.findByCode("SAME_DAY").orElseThrow();
         assertThat(sameDay.getMultiplier()).isNull();
         assertThat(sameDay.getFlatSurchargeMinor()).isEqualTo(50000);
@@ -109,11 +86,9 @@ class MigrationsTest {
         var config = pricingConfig.findById(1L).orElseThrow();
 
         assertThat(config.getRoadDistanceFactor()).isEqualByComparingTo(new BigDecimal("1.3"));
-        // Raised in V4 so the per-km component clears the minimum-order floor
-        assertThat(config.getGenericBaseFeeMinor()).isEqualTo(150000);
-        assertThat(config.getGenericPerKmRateMinor()).isEqualTo(3500);
         assertThat(config.getRoundingUnitMinor()).isEqualTo(5000);
-        assertThat(config.getMinimumOrderMinor()).isEqualTo(390000);
+        // 4 000 RSD = the 2 h minimum job (V6)
+        assertThat(config.getMinimumOrderMinor()).isEqualTo(400000);
         assertThat(config.getCurrency()).isEqualTo("RSD");
     }
 }

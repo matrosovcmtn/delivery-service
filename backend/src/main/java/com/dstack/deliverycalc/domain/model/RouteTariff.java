@@ -1,39 +1,21 @@
 package com.dstack.deliverycalc.domain.model;
 
 import java.util.Objects;
-import java.util.Optional;
 
 /**
- * Pricing for an ordered city pair. An empty destination means same-city
- * delivery within the origin city; an empty per-km rate means the route is
- * flat-priced at {@code baseFee}.
+ * The fixed fee for one ordered intercity pair. Same-city delivery is priced
+ * hourly and has no tariff (SPEC §3), so both city ids are mandatory and the
+ * fee never depends on distance.
  */
-public record RouteTariff(long id,
-                          long originCityId,
-                          Optional<Long> destinationCityId,
-                          Money baseFee,
-                          Optional<Money> perKmRate) {
+public record RouteTariff(long id, long originCityId, long destinationCityId, Money fee) {
 
     public RouteTariff {
-        Objects.requireNonNull(destinationCityId, "destinationCityId must not be null");
-        Objects.requireNonNull(baseFee, "baseFee must not be null");
-        Objects.requireNonNull(perKmRate, "perKmRate must not be null");
-        if (baseFee.isNegative()) {
-            throw new IllegalArgumentException("baseFee must not be negative, got: " + baseFee.amountMinor());
+        if (originCityId == destinationCityId) {
+            throw new IllegalArgumentException("a route tariff must connect two different cities");
         }
-        perKmRate.ifPresent(rate -> {
-            if (rate.isNegative()) {
-                throw new IllegalArgumentException("perKmRate must not be negative, got: " + rate.amountMinor());
-            }
-            if (!rate.currency().equals(baseFee.currency())) {
-                throw new IllegalArgumentException(
-                        "perKmRate currency %s does not match baseFee currency %s"
-                                .formatted(rate.currency(), baseFee.currency()));
-            }
-        });
-    }
-
-    public boolean isSameCity() {
-        return destinationCityId.isEmpty();
+        Objects.requireNonNull(fee, "fee must not be null");
+        if (fee.isNegative()) {
+            throw new IllegalArgumentException("fee must not be negative, got: " + fee.amountMinor());
+        }
     }
 }

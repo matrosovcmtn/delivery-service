@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api/client'
-import type { City, QuoteResponse } from './api/client'
+import type { City, PricingOptions, QuoteResponse, UrgencyCode } from './api/client'
 import { CalculatorForm } from './components/CalculatorForm'
 import type { QuoteFormValue } from './components/CalculatorForm'
 import { QuoteBreakdown } from './components/QuoteBreakdown'
@@ -14,33 +14,35 @@ type QuoteState =
   | { status: 'error'; message: string }
   | { status: 'ready'; quote: QuoteResponse }
 
+interface Reference {
+  cities: City[]
+  options: PricingOptions
+}
+
 export default function App() {
-  const [cities, setCities] = useState<City[] | null>(null)
-  const [citiesFailed, setCitiesFailed] = useState(false)
+  const [reference, setReference] = useState<Reference | null>(null)
+  const [referenceFailed, setReferenceFailed] = useState(false)
   const [form, setForm] = useState<QuoteFormValue | null>(null)
   const [quote, setQuote] = useState<QuoteState>({ status: 'loading' })
 
   useEffect(() => {
-    api
-      .GET('/api/v1/cities')
-      .then(({ data }) => {
-        if (!data || data.length === 0) {
-          setCitiesFailed(true)
+    Promise.all([api.GET('/api/v1/cities'), api.GET('/api/v1/pricing-options')])
+      .then(([citiesResult, optionsResult]) => {
+        const cities = citiesResult.data
+        const options = optionsResult.data
+        if (!cities?.length || !options?.urgencyOptions?.length) {
+          setReferenceFailed(true)
           return
         }
-        setCities(data)
+        setReference({ cities, options })
         setForm({
-          originCityId: data[0].id!,
-          destinationCityId: data[0].id!,
-          originDistrictId: null,
-          destinationDistrictId: null,
-          loadSizeCode: 'SMALL',
-          crewCode: 'ONE',
-          accessCode: 'ELEVATOR',
-          urgencyCode: 'STANDARD',
+          originCityId: cities[0].id!,
+          destinationCityId: cities[0].id!,
+          estimatedHours: options.minimumHours!,
+          urgencyCode: options.urgencyOptions[0].code as UrgencyCode,
         })
       })
-      .catch(() => setCitiesFailed(true))
+      .catch(() => setReferenceFailed(true))
   }, [])
 
   useEffect(() => {
@@ -50,12 +52,14 @@ export default function App() {
     // synchronous reset just marks the in-flight state.
     // eslint-disable-next-line react/set-state-in-effect
     setQuote({ status: 'loading' })
+    const sameCity = form.originCityId === form.destinationCityId
     api
       .POST('/api/v1/quotes', {
         body: {
-          ...form,
-          originDistrictId: form.originDistrictId ?? undefined,
-          destinationDistrictId: form.destinationDistrictId ?? undefined,
+          originCityId: form.originCityId,
+          destinationCityId: form.destinationCityId,
+          estimatedHours: sameCity ? form.estimatedHours : undefined,
+          urgencyCode: form.urgencyCode,
         },
         signal: controller.signal,
       })
@@ -100,12 +104,17 @@ export default function App() {
       </header>
 
       <div className="ticket">
-        {cities && form ? (
-          <CalculatorForm cities={cities} value={form} onChange={setForm} />
+        {reference && form ? (
+          <CalculatorForm
+            cities={reference.cities}
+            options={reference.options}
+            value={form}
+            onChange={setForm}
+          />
         ) : (
           <div className="ticket-body">
-            <p className="status-note" role={citiesFailed ? 'alert' : 'status'}>
-              {citiesFailed ? strings.citiesLoadError : '…'}
+            <p className="status-note" role={referenceFailed ? 'alert' : 'status'}>
+              {referenceFailed ? strings.citiesLoadError : '…'}
             </p>
           </div>
         )}

@@ -6,20 +6,11 @@ interface Props {
   quote: QuoteResponse
 }
 
-function place(city: string | undefined, district: string | null | undefined): string {
-  return district ? `${city} · ${district}` : `${city}`
-}
-
 export function QuoteBreakdown({ quote }: Props) {
-  const from = place(quote.originCity, quote.originDistrict)
-  const to = place(quote.destinationCity, quote.destinationDistrict)
-  const sameCity = quote.distanceKm == null
   const route =
-    sameCity && from === to
-      ? `${from} ${strings.sameCitySuffix}`
-      : sameCity
-        ? `${from} → ${to}`
-        : `${from} → ${to}, ~${quote.distanceKm} ${strings.kmSuffix}`
+    quote.distanceKm == null
+      ? `${quote.originCity} ${strings.sameCitySuffix}`
+      : `${quote.originCity} → ${quote.destinationCity}, ~${quote.distanceKm} ${strings.kmSuffix}`
 
   return (
     <div className="breakdown mono">
