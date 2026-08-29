@@ -19,6 +19,7 @@
 		<!-- The 9.x line; org.telegram:telegrambots is a different, frozen artifact
 		     (6.9.7.1), and the Spring Boot starter targets Boot 3.2 — see ARCHITECTURE.md -->
 		<telegrambots.version>9.0.0</telegrambots.version>
+		<okio.version>3.16.4</okio.version>
 		<datasource-micrometer.version>2.2.1</datasource-micrometer.version>
 	</properties>
 	<dependencyManagement>
@@ -29,6 +30,16 @@
 				<version>${datasource-micrometer.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
+			</dependency>
+			<!--
+			  telegrambots pulls okio 3.6, but the okhttp version Spring Boot
+			  manages (5.3.x) calls Okio.socket(), added in 3.16. Without this
+			  pin the app dies at startup with NoSuchMethodError.
+			-->
+			<dependency>
+				<groupId>com.squareup.okio</groupId>
+				<artifactId>okio-jvm</artifactId>
+				<version>${okio.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>

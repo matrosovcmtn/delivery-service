@@ -18,15 +18,12 @@ management:
       # Sample everything — demo-scale traffic, and a portfolio reviewer
       # should see every request in Jaeger, not 10% of them.
       probability: 1.0
-  opentelemetry:
-    tracing:
-      export:
-        otlp:
-          # Jaeger's OTLP/HTTP intake; docker-compose overrides the host.
-          # Note: this is the Boot 4 property — the older
-          # management.otlp.tracing.endpoint is no longer what the
-          # exporter condition checks.
-          endpoint: http://localhost:4318/v1/traces
+  # management.opentelemetry.tracing.export.otlp.endpoint is deliberately
+  # NOT set here: the exporter only arms when it is present, so environments
+  # without a collector stay quiet instead of logging failed exports. The
+  # dev and full compose stacks set it to their Jaeger container.
+  # (Boot 4 property — the older management.otlp.tracing.endpoint exists in
+  # metadata but is not what the exporter condition checks.)
   otlp:
     metrics:
       export:

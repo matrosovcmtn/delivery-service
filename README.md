@@ -32,6 +32,14 @@ Postgres container for you, no manual database setup:
 cd backend && ./mvnw spring-boot:run
 ```
 
+Tracing is off unless a collector is configured. The compose stack points at
+its own Jaeger; for `spring-boot:run` (which starts Jaeger from
+`backend/compose.yaml`) export the endpoint yourself:
+
+```bash
+export MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT=http://localhost:4318/v1/traces
+```
+
 **Frontend** — Vite dev server with hot reload, proxying `/api` to
 `localhost:8080`:
 
@@ -77,6 +85,13 @@ npm run generate:api
 - **Observability** — OpenTelemetry tracing (HTTP and JDBC spans) exported
   to Jaeger from the compose stack, ECS-format JSON logs in containers
   (human-readable locally), health and metrics via Actuator.
+
+## Telegram bot
+
+The same calculator is reachable as a Telegram bot (@bg_delivery_bot) — a
+second inbound adapter in the same process, calling the same use case as the
+REST API. It is registered only when `APP_TELEGRAM_BOT_TOKEN` is set, so
+local runs, tests and CI need no secret.
 
 ## Tests
 
