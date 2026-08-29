@@ -31,6 +31,9 @@ services:
       # No trace collector is deployed here, so leave the OTLP endpoint unset —
       # the exporter only arms when it is present.
       APP_CORS_ALLOWED_ORIGINS: ${PUBLIC_ORIGIN:?set PUBLIC_ORIGIN in .env}
+      # Absent token → the bot is simply not registered (see application.yml).
+      APP_TELEGRAM_BOT_TOKEN: ${BOT_TOKEN:-}
+      APP_TELEGRAM_COURIER_USERNAME: ${COURIER_USERNAME:-matrosovcmtn}
     restart: unless-stopped
 
   frontend:

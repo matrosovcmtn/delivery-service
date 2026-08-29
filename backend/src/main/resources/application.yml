@@ -37,3 +37,12 @@ management:
 app:
   cors:
     allowed-origins: http://localhost:5173,http://localhost:3000
+  telegram:
+    # app.telegram.bot-token is deliberately NOT declared here: the bot's
+    # whole configuration is @ConditionalOnProperty on it, so leaving it
+    # undefined keeps the bot off for local runs, tests and CI. Set the
+    # APP_TELEGRAM_BOT_TOKEN environment variable to enable it — Spring's
+    # relaxed binding maps it onto this property.
+    #
+    # Where the "Написать курьеру" button points — the courier, not the bot.
+    courier-username: ${APP_TELEGRAM_COURIER_USERNAME:matrosovcmtn}

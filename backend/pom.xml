@@ -16,6 +16,9 @@
 	<properties>
 		<java.version>25</java.version>
 		<springdoc.version>3.1.0</springdoc.version>
+		<!-- The 9.x line; org.telegram:telegrambots is a different, frozen artifact
+		     (6.9.7.1), and the Spring Boot starter targets Boot 3.2 — see ARCHITECTURE.md -->
+		<telegrambots.version>9.0.0</telegrambots.version>
 		<datasource-micrometer.version>2.2.1</datasource-micrometer.version>
 	</properties>
 	<dependencyManagement>
@@ -62,6 +65,16 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-opentelemetry</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.telegram</groupId>
+			<artifactId>telegrambots-longpolling</artifactId>
+			<version>${telegrambots.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.telegram</groupId>
+			<artifactId>telegrambots-client</artifactId>
+			<version>${telegrambots.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>net.ttddyy.observation</groupId>
